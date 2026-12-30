@@ -104,6 +104,10 @@ Debug builds keep keys in `PST_DIR` instead of the keychain.
 
 The website is the `site` folder, plain HTML without a build step. Cloudflare Pages publishes it to <https://pst.amirhabibvand.dev>.
 
+## Support
+
+Pst is free, and stays free. If you'd like to support my open-source work, you can [sponsor me on GitHub](https://github.com/sponsors/amir-habibvand).
+
 ## License
 
 Copyright © 2026 amir-habibvand. Pst is free software under the [GNU General Public License, version 3](LICENSE). It comes with no warranty.
