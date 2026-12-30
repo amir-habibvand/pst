@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pst: a private clipboard manager for Mac</title>
+<meta name="description" content="Pst remembers what you copy and finds it from the keyboard. Everything stays on your Mac. Free and open source.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://pst.amirhabibvand.dev/">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pst: a private clipboard manager for Mac">
+<meta property="og:description" content="Remembers what you copy, finds it from the keyboard, and keeps it on your Mac.">
+<meta property="og:url" content="https://pst.amirhabibvand.dev/">
+<meta property="og:image" content="https://pst.amirhabibvand.dev/dark.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="/"><img src="icon.png" alt="" width="36" height="36">Pst</a>
+  <a href="https://github.com/amir-habibvand/pst">Source on GitHub</a>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>Everything you copied, a few keystrokes away.</h1>
+    <p class="lead">Pst is a clipboard manager for Mac. It remembers your copies, finds them as you type, and keeps them on your Mac.</p>
+    <ol class="steps">
+      <li><span class="keys"><kbd aria-label="Control">⌃</kbd><kbd aria-label="Shift">⇧</kbd><kbd>V</kbd></span> Open it anywhere</li>
+      <li><span class="keys"><kbd class="wide">a few letters</kbd></span> Find the copy</li>
+      <li><span class="keys"><kbd aria-label="Return">↩</kbd></span> Copy it back</li>
+    </ol>
+    <picture>
+      <source srcset="dark.png" media="(prefers-color-scheme: dark)">
+      <img class="shot" src="light.png" width="1560" height="960" alt="The Pst window: a list of recent copies on the left, including a link, an image, a color and a hidden secret, and a preview of the selected code on the right.">
+    </picture>
+  </section>
+
+  <section class="wrap" id="install">
+    <h2>Install</h2>
+    <p>With <a href="https://brew.sh">Homebrew</a>, on macOS 14 or later:</p>
+    <div class="command">
+      <pre><code id="command">brew install amir-habibvand/tap/pst
+pst start</code></pre>
+      <button type="button" id="copy" hidden>Copy</button>
+    </div>
+    <p class="small">Homebrew builds Pst from source, so the first install takes a few minutes. Pst needs no special permissions.</p>
+  </section>
+
+  <section class="wrap">
+    <h2>Private by design</h2>
+    <ul class="list">
+      <li><strong>No account, no telemetry.</strong> Your history is a file on your Mac that only your user account can read.</li>
+      <li><strong>Passwords are left alone.</strong> Copies that password managers mark as confidential are never read.</li>
+      <li><strong>Secrets don’t linger.</strong> API keys and card numbers that Pst recognizes are hidden in the list and deleted after 10 minutes.</li>
+      <li><strong>Encryption when you want it.</strong> One switch encrypts your copies with a key in your keychain.</li>
+      <li><strong>AI that stays home.</strong> Fix grammar, summarize or translate with a model running on your own Mac through Ollama. It’s off until you turn it on.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <h2>Made for daily use</h2>
+    <dl class="grid">
+      <div><dt>Finds text in images</dt><dd>Search for a word in a screenshot you copied.</dd></div>
+      <div><dt>Copies in sequence</dt><dd>Queue several items, then take them one by one.</dd></div>
+      <div><dt>Pins and collections</dt><dd>Keep what you need often. Everything else expires.</dd></div>
+      <div><dt>Snippets</dt><dd>Saved replies that fill in the date, time or clipboard.</dd></div>
+      <div><dt>Text tools</dt><dd>Format JSON, change case, decode URLs, or run your own script.</dd></div>
+      <div><dt>Encrypted sync</dt><dd>Share your history through iCloud Drive, Dropbox or any folder.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap">
+    <h2>At home in the terminal</h2>
+    <p>Anything the app does, the <code>pst</code> command does too.</p>
+    <pre class="term"><code><span># find a link you copied last week</span>
+pst search kind:link github
+
+<span># tidy up copied JSON</span>
+pst get | pst transform json
+
+<span># stop recording for half an hour</span>
+pst pause 30</code></pre>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Free software under the <a href="https://github.com/amir-habibvand/pst/blob/main/LICENSE">GPL-3.0</a>. Found a problem? <a href="https://github.com/amir-habibvand/pst/issues">Report it</a>.</p>
+  <p>This page sets no cookies and tracks nothing.</p>
+</footer>
+<script src="copy.js"></script>
+</body>
+</html>

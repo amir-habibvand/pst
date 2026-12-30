@@ -1,0 +1,67 @@
+# Pst settings. You can also change them in the app or with `pst config set`.
+# Changes apply as soon as you save.
+
+hotkey = "ctrl+shift+v"            # open the history window
+sequence_hotkey = "ctrl+shift+b"   # take the next item of the queue
+paste_automatically = false        # true also presses Command-V for you; needs the Accessibility permission
+
+max_items = 1000                   # pinned items and collections are never removed
+max_age_days = 30                  # 0 keeps items forever
+max_item_mb = 20                   # larger copies are not recorded
+
+capture_images = true
+capture_files = true
+capture_rich_text = true
+ocr = true                         # make text inside images searchable, on this Mac
+
+# Bundle IDs whose copies are never recorded.
+ignore_apps = [
+  "com.apple.keychainaccess",
+  "com.apple.Passwords",
+  "com.1password.1password",
+  "com.agilebits.onepassword7",
+  "com.bitwarden.desktop",
+  "org.keepassxc.keepassxc",
+]
+
+# Regular expressions. Matching text is never recorded.
+ignore_patterns = []
+
+# API keys, private keys and card numbers:
+#   "mask" hides them in the list and deletes them after secret_expiry_minutes
+#   "skip" never records them
+#   "off"  treats them like any other text
+secrets = "mask"
+secret_expiry_minutes = 10
+
+# Run a command when something is copied. The text arrives on standard input.
+# Hooks never see items detected as secrets.
+#
+# [[hooks]]
+# matches = "^https?://"            # optional regular expression
+# app = "com.apple.Safari"          # optional bundle ID
+# run = "sed 's/[?&]utm_[^&]*//g'"
+# replace = true                    # store the output instead of the original
+
+# AI actions use a model on this Mac through Ollama (https://ollama.com).
+# Nothing is sent over the network. Ollama must be running.
+[ai]
+enabled = false
+url = "http://127.0.0.1:11434"
+model = "gemma4:12b"               # get it with: ollama pull gemma4:12b
+
+[[ai.actions]]
+name = "Fix grammar"
+prompt = "Correct the spelling and grammar. Keep the language, tone and formatting."
+
+[[ai.actions]]
+name = "Summarize"
+prompt = "Summarize the text in a few short sentences, in its own language."
+
+[[ai.actions]]
+name = "Translate to English"
+prompt = "Translate the text into natural English."
+
+[[ai.actions]]
+name = "Explain"
+prompt = "Explain briefly what this text or code means or does."

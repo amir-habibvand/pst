@@ -1,0 +1,43 @@
+[package]
+name = "pst"
+version = "0.1.0"
+edition = "2024"
+description = "A keyboard-first clipboard manager for macOS"
+license = "GPL-3.0-only"
+repository = "https://github.com/amir-habibvand/pst"
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+argon2 = "0.6.0"
+base64 = "0.23.1"
+blake3 = "1.8.9"
+block2 = "0.6.2"
+chacha20poly1305 = "0.11.0"
+chrono = "0.4.46"
+clap = { version = "4.6.10", features = ["derive"] }
+clap_complete = "4.6.12"
+getrandom = "0.4.4"
+global-hotkey = "0.11.0"
+libc = "0.2.192"
+nucleo-matcher = "0.3.1"
+objc2 = "0.6.5"
+objc2-app-kit = "0.3.2"
+objc2-foundation = "0.3.2"
+objc2-vision = "0.3.2"
+regex = "1.13.2"
+rpassword = "8.0.0"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+security-framework = "3.7.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+toml = "1.2.3"
+toml_edit = { version = "0.25.22", features = ["serde"] }
+ureq = { version = "3.6.1", default-features = false }
+
+[profile.release]
+lto = "thin"
+strip = true
+
+[dev-dependencies]
+tempfile = "3.27.0"
