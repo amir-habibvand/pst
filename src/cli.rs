@@ -35,6 +35,7 @@ enum Cmd {
     #[command(hide = true)]
     App,
     /// List the newest items
+    #[command(visible_alias = "ls")]
     List {
         #[arg(short, long, default_value_t = 20)]
         limit: usize,
