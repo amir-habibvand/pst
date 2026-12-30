@@ -1,0 +1,6 @@
+{
+  "name": "pst",
+  "compatibility_date": "2026-12-30",
+  "assets": { "directory": "./site" },
+  "routes": [{ "pattern": "pst.amirhabibvand.dev", "custom_domain": true }]
+}
