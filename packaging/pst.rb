@@ -2,12 +2,12 @@
 # frozen_string_literal: true
 
 # Homebrew formula. Copy it to Formula/pst.rb in the repository "homebrew-tap".
-# After tagging a release, fill in the checksum: curl -L <url> | shasum -a 256
+# After tagging a new release, update url and sha256: curl -L <url> | shasum -a 256
 class Pst < Formula
   desc "Keyboard-first clipboard manager"
   homepage "https://github.com/amir-habibvand/pst"
   url "https://github.com/amir-habibvand/pst/archive/refs/tags/v0.1.0.tar.gz"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "60ad4baaff46046963e3c4da12579cadcc1839f6f88b1832dd7381a97b1838cd"
   license "GPL-3.0-only"
   head "https://github.com/amir-habibvand/pst.git", branch: "main"
 
