@@ -6,8 +6,8 @@
 class Pst < Formula
   desc "Keyboard-first clipboard manager"
   homepage "https://github.com/amir-habibvand/pst"
-  url "https://github.com/amir-habibvand/pst/archive/refs/tags/v0.1.2.tar.gz"
-  sha256 "30dc2e94f741c3783041319c4b6956313a359b06bec895168c984180cd026e1e"
+  url "https://github.com/amir-habibvand/pst/archive/refs/tags/v0.1.3.tar.gz"
+  sha256 "c687356900a58068939b55e05588a4543216c694866718247ee482705f0d508d"
   license "GPL-3.0-only"
   head "https://github.com/amir-habibvand/pst.git", branch: "main"
 
@@ -24,6 +24,9 @@ class Pst < Formula
       Start Pst with:
         pst start
       Then press Control-Shift-V to see what you copied.
+
+      To teach Claude Code, Codex and other AI agents to use it:
+        pst skill install
     EOS
   end
 
