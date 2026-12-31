@@ -56,6 +56,8 @@ pst config set max_items 5000
 pst --help
 ```
 
+Secrets stay hidden: `pst get`, `pst transform` and `pst save` refuse items detected as secrets unless you add `--reveal`. For scripts and AI agents, `pst list --json` and `pst search --json` shorten long texts and say so in `truncated`; `--full` turns that off. Version 0.1.1 does not have these options yet.
+
 Everything in the app can also be done with `pst`, and the settings window covers everything that needs setting up. For <kbd>Tab</kbd> completion in zsh, run `pst completions zsh > "$(brew --prefix)/share/zsh/site-functions/_pst"`.
 
 ## Settings

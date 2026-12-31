@@ -39,9 +39,12 @@ enum Cmd {
     List {
         #[arg(short, long, default_value_t = 20)]
         limit: usize,
-        /// Print all fields as JSON (secrets stay masked)
+        /// Print all fields as JSON, with long texts shortened (secrets stay masked)
         #[arg(long)]
         json: bool,
+        /// Do not shorten long texts in the JSON
+        #[arg(long, requires = "json")]
+        full: bool,
     },
     /// Search the history: words, /regex/, kind:, app:, in:, is:pinned
     Search {
@@ -49,11 +52,20 @@ enum Cmd {
         query: Vec<String>,
         #[arg(short, long, default_value_t = 20)]
         limit: usize,
+        /// Print all fields as JSON, with long texts shortened (secrets stay masked)
         #[arg(long)]
         json: bool,
+        /// Do not shorten long texts in the JSON
+        #[arg(long, requires = "json")]
+        full: bool,
     },
     /// Print one item (the newest if no ID is given)
-    Get { id: Option<i64> },
+    Get {
+        id: Option<i64>,
+        /// Print it even if it was detected as a secret
+        #[arg(long)]
+        reveal: bool,
+    },
     /// Put an item back on the clipboard
     Copy {
         id: i64,
@@ -76,7 +88,13 @@ enum Cmd {
     /// Open a link in the browser, or show a file in Finder
     Open { id: i64 },
     /// Save an item to a file: an image as PNG, anything else as text
-    Save { id: i64, path: std::path::PathBuf },
+    Save {
+        id: i64,
+        path: std::path::PathBuf,
+        /// Save it even if it was detected as a secret
+        #[arg(long)]
+        reveal: bool,
+    },
     /// Add text, an image or files to the history, from the arguments or standard input
     Add {
         text: Option<String>,
@@ -129,7 +147,13 @@ enum Cmd {
         action: Option<SnippetCmd>,
     },
     /// Transform text from an item or standard input; without a name, list the transforms
-    Transform { name: Option<String>, id: Option<i64> },
+    Transform {
+        name: Option<String>,
+        id: Option<i64>,
+        /// Print the result even if the item was detected as a secret
+        #[arg(long)]
+        reveal: bool,
+    },
     /// Run an AI action on an item or standard input; without a name, list the actions
     Ai { action: Option<String>, id: Option<i64> },
     /// Add, change or remove AI actions
@@ -286,19 +310,41 @@ fn print(text: &str) -> Result<()> {
     Ok(out.flush()?)
 }
 
-fn show(items: &[&Item], json: bool) -> Result<()> {
+/// Secrets leave Pst as text only when asked for, so that they don't end up in logs or with AI agents by accident.
+fn check(i: &Item, reveal: bool) -> Result<()> {
+    if i.sensitive && !reveal {
+        bail!("item {} looks like a secret; `pst copy {0}` copies it without showing it, and --reveal shows it", i.id);
+    }
+    Ok(())
+}
+
+const PREVIEW: usize = 500;
+
+/// An item as JSON, without its secrets. `truncated` tells that `pst get` has more.
+fn to_json(i: &Item, full: bool) -> Result<serde_json::Value> {
+    let mut i = i.clone();
+    let mut truncated = false;
+    if i.sensitive {
+        i.text = search::title(&i, 80);
+        // The text found in an image is what made it a secret.
+        i.ocr = None;
+    } else if !full {
+        for t in std::iter::once(&mut i.text).chain(i.ocr.as_mut()) {
+            if let Some((end, _)) = t.char_indices().nth(PREVIEW) {
+                t.truncate(end);
+                truncated = true;
+            }
+        }
+    }
+    let mut v = serde_json::to_value(&i)?;
+    v["truncated"] = truncated.into();
+    Ok(v)
+}
+
+fn show(items: &[&Item], json: bool, full: bool) -> Result<()> {
     if json {
-        let masked: Vec<Item> = items
-            .iter()
-            .map(|i| {
-                let mut i = (*i).clone();
-                if i.sensitive {
-                    i.text = search::title(&i, 80);
-                }
-                i
-            })
-            .collect();
-        println!("{}", serde_json::to_string_pretty(&masked)?);
+        let all = items.iter().map(|i| to_json(i, full)).collect::<Result<Vec<_>>>()?;
+        println!("{}", serde_json::to_string_pretty(&all)?);
         return Ok(());
     }
     for i in items {
@@ -356,8 +402,9 @@ fn run(cmd: Cmd) -> Result<()> {
                 bail!("macOS could not open it");
             }
         }
-        Cmd::Save { id, path } => {
+        Cmd::Save { id, path, reveal } => {
             let i = s.get(id)?;
+            check(&i, reveal)?;
             let data = match i.kind {
                 Kind::Image => s.reps(id)?.into_iter().find(|r| r.0 == PNG).context("the image is missing")?.1,
                 _ => i.text.into_bytes(),
@@ -365,20 +412,21 @@ fn run(cmd: Cmd) -> Result<()> {
             let mut f = std::fs::File::create_new(&path).with_context(|| format!("cannot create {}", path.display()))?;
             f.write_all(&data)?;
         }
-        Cmd::List { limit, json } => {
+        Cmd::List { limit, json, full } => {
             let items = s.items()?;
-            show(&items.iter().take(limit).collect::<Vec<_>>(), json)?;
+            show(&items.iter().take(limit).collect::<Vec<_>>(), json, full)?;
         }
-        Cmd::Search { query, limit, json } => {
+        Cmd::Search { query, limit, json, full } => {
             let items = s.items()?;
             let hits = search::search(&items, &query.join(" "));
-            show(&hits.iter().take(limit).map(|n| &items[*n]).collect::<Vec<_>>(), json)?;
+            show(&hits.iter().take(limit).map(|n| &items[*n]).collect::<Vec<_>>(), json, full)?;
         }
-        Cmd::Get { id } => {
+        Cmd::Get { id, reveal } => {
             let i = match id {
                 Some(id) => s.get(id)?,
                 None => s.items()?.into_iter().next().context("the history is empty")?,
             };
+            check(&i, reveal)?;
             print(content(&i))?;
         }
         Cmd::Copy { id, plain } => {
@@ -455,8 +503,10 @@ fn run(cmd: Cmd) -> Result<()> {
                 println!("{n:<12} (script)");
             }
         }
-        Cmd::Transform { name: Some(name), id } => {
+        Cmd::Transform { name: Some(name), id, reveal } => {
             let i = item_or_input(&s, id)?;
+            // Whoever sends text through standard input has it already.
+            check(&i, reveal || id.is_none())?;
             let built_in = transform::BUILT_IN.iter().any(|t| t.0 == name);
             print(&if built_in { transform::apply(&name, content(&i))? } else { transform::run_script(&name, content(&i))? })?;
         }
