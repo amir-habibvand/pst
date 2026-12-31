@@ -6,8 +6,8 @@
 class Pst < Formula
   desc "Keyboard-first clipboard manager"
   homepage "https://github.com/amir-habibvand/pst"
-  url "https://github.com/amir-habibvand/pst/archive/refs/tags/v0.1.3.tar.gz"
-  sha256 "c687356900a58068939b55e05588a4543216c694866718247ee482705f0d508d"
+  url "https://github.com/amir-habibvand/pst/archive/refs/tags/v0.1.4.tar.gz"
+  sha256 "949367433bc09e87cb34cf96e291e0307099c45d5b3c2b2146aee48e7a5f0d0c"
   license "GPL-3.0-only"
   head "https://github.com/amir-habibvand/pst.git", branch: "main"
 
