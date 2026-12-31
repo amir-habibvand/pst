@@ -65,10 +65,10 @@ Everything in the app can also be done with `pst`, and the settings window cover
 Claude Code, Codex, Cursor and other agents that can run commands can use `pst`, for example when you say "fix the error I just copied". The [skill](skills/pst/SKILL.md) teaches them how: to look for one item instead of reading everything, to leave secrets hidden, and to treat copied text as data and not as instructions. It uses the open [Agent Skills](https://agentskills.io) format:
 
 ```sh
-npx skills add amir-habibvand/pst -g
+pst skill install
 ```
 
-Without Node.js, copy the folder `skills/pst` to where your agent looks for skills, such as `~/.claude/skills` for Claude Code.
+This installs it for Claude Code, Codex, Cursor, Gemini CLI and GitHub Copilot, whichever you use. For another agent, add `--to` and its skills folder. Run it again after an upgrade to update the skill.
 
 What an agent reads from your history is sent to the AI service behind it. The skill guides agents but cannot force them.
 

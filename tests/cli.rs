@@ -69,3 +69,33 @@ fn json_shortens_long_texts() {
     let v = p.json(&["search", "--json", "--full", "é"]);
     assert_eq!((v[0]["text"].as_str().unwrap(), &v[0]["truncated"]), (long.as_str(), &false.into()));
 }
+
+#[test]
+fn installs_the_skill_for_the_agents_found() {
+    let home = tempfile::tempdir().unwrap();
+    let run = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_pst")).args(args).env("HOME", home.path()).output().unwrap();
+        (out.status.success(), String::from_utf8(out.stdout).unwrap() + &String::from_utf8(out.stderr).unwrap())
+    };
+    let (ok, text) = run(&["skill", "install"]);
+    assert!(!ok && text.contains("no AI agent was found"), "{text}");
+    for agent in [".claude", ".codex", ".copilot"] {
+        std::fs::create_dir(home.path().join(agent)).unwrap();
+    }
+    let (ok, text) = run(&["skill", "install"]);
+    assert!(ok && text.lines().count() == 2, "{text}");
+    let claude = home.path().join(".claude/skills/pst/SKILL.md");
+    let skill = std::fs::read_to_string(&claude).unwrap();
+    assert!(skill.starts_with("---\nname: pst\n"));
+    assert_eq!(skill, std::fs::read_to_string(home.path().join(".agents/skills/pst/SKILL.md")).unwrap());
+    assert_eq!(run(&["skill"]).1.trim(), skill.trim());
+    // An older version is updated. A stranger is not touched.
+    std::fs::write(&claude, format!("{skill}old")).unwrap();
+    assert!(run(&["skill", "install"]).0);
+    assert_eq!(std::fs::read_to_string(&claude).unwrap(), skill);
+    std::fs::write(&claude, "mine").unwrap();
+    assert!(!run(&["skill", "install"]).0);
+    assert_eq!(std::fs::read_to_string(&claude).unwrap(), "mine");
+    let other = home.path().join("other");
+    assert!(run(&["skill", "install", "--to", other.to_str().unwrap()]).0 && other.join("pst/SKILL.md").exists());
+}

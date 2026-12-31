@@ -6,6 +6,7 @@ pub mod crypto;
 pub mod detect;
 pub mod mac;
 pub mod search;
+pub mod skill;
 pub mod store;
 pub mod sync;
 pub mod transform;
