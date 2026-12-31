@@ -16,9 +16,9 @@ brew install amir-habibvand/tap/pst
 pst start
 ```
 
-Homebrew installs a ready-made build on macOS 15 and later. On macOS 14, it builds Pst from source, which takes a few minutes.
+Homebrew installs a ready-made build on Macs with Apple silicon and macOS 15 or later. On other Macs, it builds Pst from source. That takes a few minutes, and much longer on Intel Macs.
 
-Or build it yourself with Rust and Apple's command line tools: `scripts/bundle.sh`, then move `dist/Pst.app` to Applications.
+To compile it yourself, use `brew install --build-from-source amir-habibvand/tap/pst`. Without Homebrew, you need Rust and Apple's command line tools: run `scripts/bundle.sh`, then move `dist/Pst.app` to Applications.
 
 Choosing an item copies it, and you paste it with <kbd>⌘V</kbd>. Pst can also press <kbd>⌘V</kbd> for you: turn that on in **Settings → General** and allow Pst under **System Settings → Privacy & Security → Accessibility**. Pst has no Apple certificate, so macOS can forget that permission after an upgrade. If pasting stops, remove Pst from that list and add it again.
 
