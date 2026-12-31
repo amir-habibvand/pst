@@ -6,8 +6,11 @@
   --soft: light-dark(#5c5c6b, #a5a5b4);
   --line: light-dark(#dedee6, #36363f);
   --accent: light-dark(#4a45d6, #a3a5ff);
+  --band: #4340c9;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
+[data-app="klid"] { --band: #7327b8; --accent: light-dark(#7327b8, #d3a4ff); }
+[data-app="fnd"] { --band: #0a6be0; --accent: light-dark(#0a6be0, #7db8ff); }
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -20,7 +23,12 @@ body {
 a { color: var(--accent); text-underline-offset: .18em; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-header { display: flex; justify-content: space-between; align-items: center; padding-block: 1.25rem; }
+.top { background: var(--band); color: #fff; }
+.top a { color: inherit; }
+.top .shot { box-shadow: 0 24px 60px -20px rgb(0 0 0 / .5); }
+.top .lead { color: rgb(255 255 255 / .9); }
+.top :focus-visible { outline-color: #fff; }
+header { display: flex; gap: 1rem; justify-content: space-between; align-items: center; padding-block: 1.25rem; }
 .brand { display: flex; align-items: center; gap: .5rem; color: inherit; font-weight: 650; font-size: 1.2rem; text-decoration: none; }
 
 h1 { font-size: clamp(2.1rem, 6vw, 3.5rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; margin: 0; max-width: 15ch; text-wrap: balance; }
@@ -30,15 +38,23 @@ section { padding-block: 2.75rem; }
 .lead { font-size: 1.2rem; color: var(--soft); max-width: 38rem; margin: 1.25rem 0 2rem; }
 .small { color: var(--soft); font-size: .95rem; max-width: 40rem; }
 
+header nav { display: flex; gap: 1.25rem; }
 .steps { list-style: none; padding: 0; margin: 0 0 2.5rem; display: flex; flex-wrap: wrap; gap: 1rem 2.25rem; }
 .steps li { display: flex; align-items: center; gap: .7rem; }
 .keys { display: inline-flex; gap: .3rem; }
 kbd {
   display: inline-grid; place-items: center; min-width: 2.5rem; height: 2.5rem; padding: 0 .6rem;
   font: 600 1.05rem/1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  background: var(--panel); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 8px;
+  background: #fff; color: #201d3d; border-radius: 9px; box-shadow: 0 4px 0 rgb(0 0 0 / .35);
 }
-kbd.wide { font-weight: 450; color: var(--soft); }
+kbd.wide { font-weight: 450; }
+/* The keys press in order, twice, and then rest. */
+@media (prefers-reduced-motion: no-preference) {
+  .steps kbd { animation: press 2.4s .6s 2; }
+  .steps li:nth-child(2) kbd { animation-delay: 1.2s; }
+  .steps li:nth-child(3) kbd { animation-delay: 1.8s; }
+}
+@keyframes press { 0%, 14%, 100% { transform: none; box-shadow: 0 4px 0 rgb(0 0 0 / .35); } 5%, 9% { transform: translateY(4px); box-shadow: 0 0 0 rgb(0 0 0 / .35); } }
 .shot { display: block; width: 100%; height: auto; border-radius: 13px; box-shadow: 0 0 0 1px var(--line), 0 24px 60px -20px rgb(20 20 50 / .35); }
 
 pre { margin: 0; overflow-x: auto; font: .98rem/1.7 var(--mono); }
@@ -56,6 +72,20 @@ button[hidden] { display: none; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.6rem 2.25rem; margin: 0; }
 dt { font-weight: 650; }
 dd { margin: .2rem 0 0; color: var(--soft); }
+
+.flow { list-style: none; padding: 0; margin: 1.5rem 0 2rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.flow li { position: relative; padding: 1rem; border: 2px solid var(--accent); border-radius: 12px; color: var(--soft); font-size: .98rem; line-height: 1.45; }
+.flow li + li::before { content: "→"; position: absolute; right: 100%; top: 50%; width: 2rem; text-align: center; translate: 0 -50%; color: var(--accent); font-size: 1.3rem; }
+.flow strong { display: block; color: var(--text); }
+.ask { max-width: 30rem; margin: 1.5rem 0; padding: 1.25rem; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -20px rgb(20 20 50 / .4); }
+.ask p { margin: 0 0 .6rem; }
+.ask div { display: flex; gap: .75rem; margin-top: 1.1rem; }
+.ask span { flex: 1; padding: .5rem; border: 1px solid var(--line); border-radius: 8px; text-align: center; font-weight: 600; }
+.ask span:first-child { background: var(--band); border-color: var(--band); color: #fff; }
+@media (max-width: 40rem) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .flow li + li::before { content: "↓"; right: auto; left: 50%; top: -1rem; translate: -50% -50%; }
+}
 
 footer { margin-top: 2rem; padding-block: 1.75rem 3rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .95rem; }
 footer p { margin: 0 0 .35rem; }

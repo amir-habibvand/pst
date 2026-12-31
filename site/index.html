@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-app="pst">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,12 +17,15 @@
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
+<div class="top">
 <header class="wrap">
   <a class="brand" href="/"><img src="icon.png" alt="" width="36" height="36">Pst</a>
-  <a href="https://github.com/amir-habibvand/pst">Source on GitHub</a>
+  <nav>
+    <a href="https://github.com/amir-habibvand/pst/releases">What’s new</a>
+    <a href="https://github.com/amir-habibvand/pst">GitHub</a>
+  </nav>
 </header>
 
-<main>
   <section class="hero wrap">
     <h1>Everything you copied, a few keystrokes away.</h1>
     <p class="lead">Pst is a clipboard manager for Mac. It remembers your copies, finds them as you type, and keeps them on your Mac.</p>
@@ -36,7 +39,9 @@
       <img class="shot" src="light.png" width="1560" height="960" alt="The Pst window: a list of recent copies on the left, including a link, an image, a color and a hidden secret, and a preview of the selected code on the right.">
     </picture>
   </section>
+</div>
 
+<main>
   <section class="wrap" id="install">
     <h2>Install</h2>
     <p>With <a href="https://brew.sh">Homebrew</a>, on macOS 14 or later:</p>
@@ -50,10 +55,14 @@ pst start</code></pre>
 
   <section class="wrap">
     <h2>Private by design</h2>
+    <p>Your clipboard sees passwords and private messages, so Pst checks every copy first.</p>
+    <ol class="flow">
+      <li><strong>You copy something</strong> Copies that password managers mark as confidential are never read.</li>
+      <li><strong>Pst looks for secrets</strong> API keys and card numbers it recognizes are hidden, and deleted after 10 minutes.</li>
+      <li><strong>It joins your history</strong> That is a file on your Mac that only your user account can read.</li>
+    </ol>
     <ul class="list">
-      <li><strong>No account, no telemetry.</strong> Your history is a file on your Mac that only your user account can read.</li>
-      <li><strong>Passwords are left alone.</strong> Copies that password managers mark as confidential are never read.</li>
-      <li><strong>Secrets don’t linger.</strong> API keys and card numbers that Pst recognizes are hidden in the list and deleted after 10 minutes.</li>
+      <li><strong>No account, no telemetry.</strong> Pst makes no internet requests itself.</li>
       <li><strong>Encryption when you want it.</strong> One switch encrypts your copies with a key in your keychain.</li>
       <li><strong>AI that stays home.</strong> Fix grammar, summarize or translate with a model running on your own Mac through Ollama. It’s off until you turn it on.</li>
     </ul>
@@ -90,10 +99,19 @@ pst pause 30</code></pre>
     <pre class="term"><code>pst skill install</code></pre>
     <p class="small">Copies that Pst recognizes as secrets stay hidden unless a command asks for them with <code>--reveal</code>. What an agent reads from your history is sent to the AI service behind it.</p>
   </section>
+
+  <section class="wrap">
+    <h2>Good to know</h2>
+    <ul class="list">
+      <li>Secrets are recognized by patterns, so some are missed.</li>
+      <li>A copied file breaks when you move, rename or delete it.</li>
+      <li>Sync leaves out secrets, copied files, pins, collections and snippets.</li>
+    </ul>
+  </section>
 </main>
 
 <footer class="wrap">
-  <p>Pst is made by <a href="https://amirhabibvand.dev/">Amir Habibvand</a>.</p>
+  <p>Pst is made by <a href="https://amirhabibvand.dev/">Amir Habibvand</a>, who also makes <a href="https://klid.amirhabibvand.dev/">Klid</a>, a password manager, and <a href="https://fnd.amirhabibvand.dev/">Fnd</a>, a file search.</p>
   <p>Free software under the <a href="https://github.com/amir-habibvand/pst/blob/main/LICENSE">GPL-3.0</a>. Found a problem? <a href="https://github.com/amir-habibvand/pst/issues">Report it</a>.</p>
   <p>Like my open-source work? <a href="https://github.com/sponsors/amir-habibvand">Sponsor me on GitHub</a>.</p>
   <p>This page sets no cookies and tracks nothing.</p>
