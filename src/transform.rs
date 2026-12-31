@@ -5,6 +5,7 @@ use std::{
     io::{Read, Write},
     path::PathBuf,
     process::{Command, Stdio},
+    sync::mpsc::{Receiver, channel},
     time::{Duration, Instant},
 };
 
@@ -144,22 +145,14 @@ fn pipe(mut cmd: Command, text: &str, limit: Duration) -> Result<String> {
         .process_group(0)
         .spawn()
         .context("cannot start the command")?;
-    let (mut stdin, mut stdout, mut stderr) =
+    let (mut stdin, stdout, stderr) =
         (child.stdin.take().unwrap(), child.stdout.take().unwrap(), child.stderr.take().unwrap());
     let input = text.to_owned();
     // Separate threads, so that a full pipe cannot block either side.
     std::thread::spawn(move || {
         let _ = stdin.write_all(input.as_bytes());
     });
-    let out = std::thread::spawn(move || {
-        let mut v = vec![];
-        stdout.read_to_end(&mut v).map(|_| v)
-    });
-    let err = std::thread::spawn(move || {
-        let mut v = vec![];
-        let _ = stderr.read_to_end(&mut v);
-        v
-    });
+    let (out, err) = (reader(stdout), reader(stderr));
     let end = Instant::now() + limit;
     let status = loop {
         if let Some(s) = child.try_wait()? {
@@ -174,11 +167,49 @@ fn pipe(mut cmd: Command, text: &str, limit: Duration) -> Result<String> {
         std::thread::sleep(Duration::from_millis(5));
     };
     if !status.success() {
-        let msg = String::from_utf8_lossy(&err.join().unwrap_or_default()).trim().to_owned();
+        let msg = String::from_utf8_lossy(&collect(&err, end)?).trim().to_owned();
         bail!("the command failed ({status}): {msg}");
     }
-    let out = out.join().map_err(|_| anyhow!("cannot read the output"))??;
-    String::from_utf8(out).context("the output is not text")
+    String::from_utf8(collect(&out, end)?).context("the output is not text")
+}
+
+/// Passes on what a command writes, piece by piece.
+fn reader(mut from: impl Read + Send + 'static) -> Receiver<std::io::Result<Vec<u8>>> {
+    let (sender, pieces) = channel();
+    std::thread::spawn(move || {
+        let mut b = vec![0; 1 << 16];
+        loop {
+            let piece = match from.read(&mut b) {
+                Ok(0) => return,
+                Ok(n) => Ok(b[..n].to_vec()),
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+                Err(e) => Err(e),
+            };
+            let failed = piece.is_err();
+            // Goes on when nobody listens anymore, because a program that was left running may still write.
+            let _ = sender.send(piece);
+            if failed {
+                return;
+            }
+        }
+    });
+    pieces
+}
+
+/// The output of a command that has ended. A program that it left running can keep the output open,
+/// so this stops at the first pause.
+fn collect(pieces: &Receiver<std::io::Result<Vec<u8>>>, end: Instant) -> Result<Vec<u8>> {
+    const PAUSE: Duration = Duration::from_millis(500);
+    let mut out = vec![];
+    loop {
+        match pieces.recv_timeout(PAUSE) {
+            Ok(piece) => out.extend(piece.context("cannot read the output")?),
+            Err(_) => return Ok(out),
+        }
+        if Instant::now() > end + PAUSE {
+            bail!("the command did not stop writing");
+        }
+    }
 }
 
 /// Fills in `{date}`, `{time}`, `{datetime}` and `{clipboard}`.
@@ -226,6 +257,14 @@ mod tests {
         let start = Instant::now();
         assert!(pipe(slow, "", Duration::from_millis(100)).is_err());
         assert!(start.elapsed() < Duration::from_secs(5));
+        // A program that is left running does not hold up the result.
+        let start = Instant::now();
+        assert_eq!(run_shell("sleep 20 & echo hi", "").unwrap(), "hi\n");
+        assert!(run_shell("sleep 20 & echo no >&2; exit 3", "").unwrap_err().to_string().contains("no"));
+        let mut endless = Command::new("/bin/sh");
+        endless.args(["-c", "(while sleep 0.05; do echo x; done) & P=$!; (sleep 3; kill $P) >/dev/null 2>&1 & exit 0"]);
+        assert!(pipe(endless, "", Duration::from_millis(300)).is_err());
+        assert!(start.elapsed() < Duration::from_secs(8));
     }
 
     #[test]

@@ -328,7 +328,7 @@ impl Store {
         let now = now();
         self.write(|tx, _| {
             const FREE: &str = "pinned=0 AND collection IS NULL";
-            let mut n = remove(tx, "sensitive=1 AND pinned=0 AND created < ?1", params![now - l.secret_expiry_minutes as i64 * 60_000], "pruned")?;
+            let mut n = remove(tx, &format!("{FREE} AND sensitive=1 AND created < ?1"), params![now - l.secret_expiry_minutes as i64 * 60_000], "pruned")?;
             if l.max_age_days > 0 {
                 n += remove(tx, &format!("{FREE} AND used < ?1"), params![now - l.max_age_days as i64 * 86_400_000], "pruned")?;
             }
@@ -519,8 +519,8 @@ fn insert(tx: &Transaction, k: &Option<Key>, n: &NewItem, uid: &str, time: i64) 
         // The newest copy decides the formats, so stale formatting never lingers.
         tx.execute(
             "UPDATE items SET used=?1, copies=copies+1, app_id=coalesce(?2,app_id), app_name=coalesce(?3,app_name),
-             created=CASE WHEN sensitive THEN ?1 ELSE created END WHERE id=?4",
-            params![time, n.app_id, n.app_name, id],
+             created=CASE WHEN sensitive OR ?5 THEN ?1 ELSE created END, sensitive=(sensitive OR ?5) WHERE id=?4",
+            params![time, n.app_id, n.app_name, id, n.sensitive],
         )?;
         tx.execute("DELETE FROM reps WHERE item_id=?", [id])?;
         write_reps(tx, k, id, n)?;
@@ -615,6 +615,32 @@ mod tests {
         assert_eq!(s.prune(&L).unwrap(), 0);
         s.db.execute("UPDATE items SET created=created-?", [11 * 60_000]).unwrap();
         assert_eq!(s.prune(&L).unwrap(), 1);
+
+        // Like pins, collections are never cleaned up.
+        for in_collection in [true, false] {
+            let id = s.add(&n).unwrap();
+            if in_collection { s.set_collection(id, Some("work")).unwrap() } else { s.set_pinned(id, true).unwrap() }
+            s.db.execute("UPDATE items SET created=0, used=0", []).unwrap();
+            assert_eq!(s.prune(&L).unwrap(), 0);
+            s.delete(id).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_recopy_can_turn_out_to_be_a_secret() {
+        let (_d, mut s) = store();
+        // Saved while the check for secrets was off.
+        let mut n = NewItem::text("x");
+        let id = s.add(&n).unwrap();
+        s.db.execute("UPDATE items SET created=0", []).unwrap();
+        n.sensitive = true;
+        assert_eq!(s.add(&n).unwrap(), id);
+        assert!(s.get(id).unwrap().sensitive);
+        // The time until it is deleted starts now.
+        assert_eq!(s.prune(&L).unwrap(), 0);
+        n.sensitive = false;
+        s.add(&n).unwrap();
+        assert!(s.get(id).unwrap().sensitive);
     }
 
     #[test]
