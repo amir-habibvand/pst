@@ -1,0 +1,31 @@
+# Publishes a new version: the tag, the GitHub release, the Homebrew formula and the website.
+# Start it on GitHub under Actions, or with: gh workflow run release.yml -f bump=patch
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to raise
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      dry_run:
+        description: Only try it, without publishing
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: amir-habibvand/homebrew-tap/.github/workflows/release.yml@main
+    with:
+      name: Pst
+      bump: ${{ inputs.bump }}
+      dry_run: ${{ inputs.dry_run }}
+    secrets:
+      TAP_KEY: ${{ secrets.TAP_KEY }}

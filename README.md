@@ -116,7 +116,9 @@ PST_DIR=/tmp/pst PST_PASTEBOARD=test cargo run -- app   # separate history and c
 
 Debug builds keep keys in `PST_DIR` instead of the keychain.
 
-The website is the `site` folder, plain HTML without a build step. Cloudflare Pages publishes it to <https://pst.amirhabibvand.dev>.
+The website is the `site` folder, plain HTML without a build step. Cloudflare publishes it to <https://pst.amirhabibvand.dev> from the `release` branch, which moves with each release.
+
+To release a new version, write what changed below "Unreleased" in [CHANGELOG.md](CHANGELOG.md), push it, and start the **Release** workflow on GitHub or with `gh workflow run release.yml -f bump=patch`. Add `-f dry_run=true` to try it first. If it stops halfway, choose **Re-run failed jobs**.
 
 ## Support
 
