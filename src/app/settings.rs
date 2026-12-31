@@ -5,7 +5,7 @@ use crate::{
     ai,
     config::{self, AiAction, Config, Hook},
     mac::login,
-    search,
+    search, skill,
     store::{Item, Store},
     sync,
 };
@@ -271,6 +271,7 @@ impl Settings {
             };
             match key.as_str() {
                 "login" => state(login::enabled()),
+                "skill" => c.setStringValue(&NSString::from_str(if skill::installed() { "The skill is installed." } else { "The skill is not installed." })),
                 "encrypt" => state(store.as_ref().is_ok_and(|s| s.encrypted().unwrap_or(false))),
                 "sync-state" => {
                     let folder = store.as_ref().ok().and_then(|s| sync::folder(s).ok().flatten());
@@ -366,6 +367,8 @@ impl Settings {
                     return Ok("The history is empty.");
                 }
             }
+            "skill-install" => return skill::install(None, false).map(|_| "Installed. It is updated together with Pst."),
+            "skill-remove" => return skill::remove(None).map(|_| "Removed."),
             "models" => {
                 self.set("ai-state", "Looking for Ollama…");
                 self.find_models();
@@ -655,6 +658,10 @@ impl Settings {
             p.gap();
             p.text("Scripts: any executable file in the scripts folder becomes an action in the ⌘K menu. It gets the text on standard input and prints the result.", 2);
             p.buttons(&[("command:scripts", "Open Scripts Folder")]);
+            p.gap();
+            p.text("AI agents: a skill teaches Claude Code, Codex, Cursor and others to use your history carefully. What an agent reads is sent to the AI service behind it.", 2);
+            p.state("skill");
+            p.buttons(&[("skill-install", "Install Skill"), ("skill-remove", "Remove Skill")]);
         });
         page("Sync", &|p| {
             p.state("sync-state");

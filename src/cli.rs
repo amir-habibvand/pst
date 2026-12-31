@@ -27,9 +27,13 @@ enum Cmd {
     /// Start Pst in the menu bar
     Start,
     /// Quit the menu bar app
+    #[command(visible_alias = "stop")]
     Quit,
     /// Show whether Pst is running and recording, and what is stored
-    Status,
+    Status {
+        #[arg(long)]
+        json: bool,
+    },
     /// Open the history window of the running app
     Show,
     /// Open the settings window of the running app
@@ -119,6 +123,7 @@ enum Cmd {
         ids: Vec<i64>,
     },
     /// Delete items
+    #[command(visible_alias = "rm")]
     Delete {
         #[arg(required = true)]
         ids: Vec<i64>,
@@ -415,7 +420,7 @@ fn run(cmd: Cmd) -> Result<()> {
         Cmd::Show => crate::app::request(&s, "show")?,
         Cmd::Settings => crate::app::request(&s, "settings")?,
         Cmd::Skip => crate::app::request(&s, "skip")?,
-        Cmd::Status => status(&s)?,
+        Cmd::Status { json } => status(&s, json)?,
         Cmd::Paste { id, plain } => {
             s.get(id)?;
             if !config::Config::load()?.paste_automatically {
@@ -669,9 +674,25 @@ fn configure(action: Option<ConfigCmd>) -> Result<()> {
     Ok(())
 }
 
-fn status(s: &Store) -> Result<()> {
+fn status(s: &Store, json: bool) -> Result<()> {
     let items = s.items()?;
     let until = s.meta("paused_until")?.and_then(|v| v.parse::<i64>().ok()).filter(|u| *u > now());
+    let ai = config::Config::load()?.ai;
+    if json {
+        let v = serde_json::json!({
+            "running": crate::app::running()?,
+            "recording": until.is_none(),
+            "items": items.len(),
+            "pinned": items.iter().filter(|i| i.pinned).count(),
+            "snippets": s.snippets()?.len(),
+            "encrypted": s.encrypted()?,
+            "sync": sync::folder(s)?,
+            "login": login::enabled(),
+            "ai": ai.enabled.then_some(ai.model),
+        });
+        println!("{}", serde_json::to_string_pretty(&v)?);
+        return Ok(());
+    }
     let yes = |on: bool| if on { "on" } else { "off" };
     println!("app        {}", if crate::app::running()? { "running" } else { "not running" });
     println!("recording  {}", match until {
@@ -684,7 +705,6 @@ fn status(s: &Store) -> Result<()> {
     println!("encrypted  {}", yes(s.encrypted()?));
     println!("sync       {}", sync::folder(s)?.map_or("off".into(), |f| f.display().to_string()));
     println!("login      {}", yes(login::enabled()));
-    let ai = config::Config::load()?.ai;
     println!("ai         {}", if ai.enabled { ai.model } else { "off".into() });
     Ok(())
 }

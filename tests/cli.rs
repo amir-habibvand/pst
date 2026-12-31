@@ -142,3 +142,15 @@ fn the_skill_follows_upgrades() {
     assert!(!other.join("pst").exists());
     assert_eq!(run(plain, &[]).unwrap().trim(), real.trim());
 }
+
+#[test]
+fn status_for_scripts() {
+    let p = Pst(tempfile::tempdir().unwrap());
+    let id = p.run(&["add"], "x").unwrap();
+    let v = p.json(&["status", "--json"]);
+    assert_eq!((&v["running"], &v["recording"], &v["items"], &v["ai"]), (&false.into(), &true.into(), &1.into(), &serde_json::Value::Null));
+    p.run(&["rm", &id], "").unwrap();
+    p.run(&["pause"], "").unwrap();
+    let v = p.json(&["status", "--json"]);
+    assert_eq!((&v["recording"], &v["items"]), (&false.into(), &0.into()));
+}

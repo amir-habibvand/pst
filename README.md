@@ -68,7 +68,7 @@ Claude Code, Codex, Cursor and other agents that can run commands can use `pst`,
 pst skill install
 ```
 
-This installs it for Claude Code, Codex, Cursor, Gemini CLI and GitHub Copilot, whichever you use. For another agent, add `--to` and its skills folder. The skill is a link into the app, so upgrades update it too. `--copy` gives you a copy to change instead. Before you uninstall Pst, run `pst skill remove`.
+This installs it for Claude Code, Codex, Cursor, Gemini CLI and GitHub Copilot, whichever you use. There is also a button under **Settings → Automation**. For another agent, add `--to` and its skills folder. The skill is a link into the app, so upgrades update it too. `--copy` gives you a copy to change instead. Before you uninstall Pst, run `pst skill remove`.
 
 What an agent reads from your history is sent to the AI service behind it. The skill guides agents but cannot force them.
 

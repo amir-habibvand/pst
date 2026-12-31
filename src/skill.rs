@@ -104,3 +104,8 @@ pub fn remove(folder: Option<PathBuf>) -> Result<Vec<PathBuf>> {
     places.iter().try_for_each(|p| clear(p))?;
     Ok(places)
 }
+
+/// Whether the skill is installed for at least one agent.
+pub fn installed() -> bool {
+    places(None).is_ok_and(|all| all.iter().any(|p| ours(p)))
+}
