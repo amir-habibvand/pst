@@ -70,32 +70,75 @@ fn json_shortens_long_texts() {
     assert_eq!((v[0]["text"].as_str().unwrap(), &v[0]["truncated"]), (long.as_str(), &false.into()));
 }
 
+/// Homebrew's folders: each version in a folder of its own, and a link to the current one.
 #[test]
-fn installs_the_skill_for_the_agents_found() {
-    let home = tempfile::tempdir().unwrap();
-    let run = |args: &[&str]| {
-        let out = Command::new(env!("CARGO_BIN_EXE_pst")).args(args).env("HOME", home.path()).output().unwrap();
-        (out.status.success(), String::from_utf8(out.stdout).unwrap() + &String::from_utf8(out.stderr).unwrap())
+fn the_skill_follows_upgrades() {
+    use std::{fs, os::unix::fs::symlink, path::Path};
+    let (brew, home) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let real = fs::read_to_string("skills/pst/SKILL.md").unwrap();
+    let app = |version: &str| brew.path().join(format!("Cellar/pst/{version}/Pst.app/Contents"));
+    let use_version = |version: &str| {
+        fs::create_dir_all(app(version).join("MacOS")).unwrap();
+        fs::create_dir_all(app(version).join("Resources/skills/pst")).unwrap();
+        fs::copy(env!("CARGO_BIN_EXE_pst"), app(version).join("MacOS/Pst")).unwrap();
+        fs::write(app(version).join("Resources/skills/pst/SKILL.md"), format!("{real}{version}")).unwrap();
+        fs::create_dir_all(brew.path().join("opt")).unwrap();
+        let _ = fs::remove_file(brew.path().join("opt/pst"));
+        symlink(brew.path().join("Cellar/pst").join(version), brew.path().join("opt/pst")).unwrap();
     };
-    let (ok, text) = run(&["skill", "install"]);
-    assert!(!ok && text.contains("no AI agent was found"), "{text}");
+    let run = |program: &Path, args: &[&str]| {
+        let out = Command::new(program).arg("skill").args(args).env("HOME", home.path()).output().unwrap();
+        let text = String::from_utf8(out.stdout).unwrap() + &String::from_utf8(out.stderr).unwrap();
+        if out.status.success() { Ok(text) } else { Err(text) }
+    };
+    use_version("1");
+    let one = app("1").join("MacOS/Pst");
+    assert!(run(&one, &["install"]).unwrap_err().contains("no AI agent was found"));
     for agent in [".claude", ".codex", ".copilot"] {
-        std::fs::create_dir(home.path().join(agent)).unwrap();
+        fs::create_dir(home.path().join(agent)).unwrap();
     }
-    let (ok, text) = run(&["skill", "install"]);
-    assert!(ok && text.lines().count() == 2, "{text}");
-    let claude = home.path().join(".claude/skills/pst/SKILL.md");
-    let skill = std::fs::read_to_string(&claude).unwrap();
-    assert!(skill.starts_with("---\nname: pst\n"));
-    assert_eq!(skill, std::fs::read_to_string(home.path().join(".agents/skills/pst/SKILL.md")).unwrap());
-    assert_eq!(run(&["skill"]).1.trim(), skill.trim());
-    // An older version is updated. A stranger is not touched.
-    std::fs::write(&claude, format!("{skill}old")).unwrap();
-    assert!(run(&["skill", "install"]).0);
-    assert_eq!(std::fs::read_to_string(&claude).unwrap(), skill);
-    std::fs::write(&claude, "mine").unwrap();
-    assert!(!run(&["skill", "install"]).0);
-    assert_eq!(std::fs::read_to_string(&claude).unwrap(), "mine");
+    let (claude, shared) = (home.path().join(".claude/skills/pst"), home.path().join(".agents/skills/pst"));
+    let read = |p: &Path| fs::read_to_string(p.join("SKILL.md")).unwrap();
+    assert_eq!(run(&one, &["install"]).unwrap().lines().count(), 2);
+    assert!(read(&claude).ends_with('1') && read(&shared).ends_with('1'));
+
+    // An upgrade, which deletes the old version.
+    use_version("2");
+    fs::remove_dir_all(brew.path().join("Cellar/pst/1")).unwrap();
+    assert!(read(&claude).ends_with('2') && read(&shared).ends_with('2'));
+    let two = app("2").join("MacOS/Pst");
+    run(&two, &["install"]).unwrap();
+
+    // Removing takes away the links, and nothing in the app.
+    run(&two, &["remove"]).unwrap();
+    assert!(!claude.is_symlink() && !shared.is_symlink());
+    assert!(app("2").join("Resources/skills/pst/SKILL.md").exists());
+    assert!(run(&two, &["remove"]).unwrap_err().contains("not installed"));
+
+    // A link is left over when the app is uninstalled first.
+    run(&two, &["install"]).unwrap();
+    let plain = Path::new(env!("CARGO_BIN_EXE_pst"));
+    fs::remove_dir_all(brew.path().join("Cellar")).unwrap();
+    assert!(claude.is_symlink() && !claude.exists());
+    run(plain, &["remove"]).unwrap();
+    assert!(!claude.is_symlink());
+
+    // Without an app there is nothing to link to.
+    assert!(run(plain, &["install"]).unwrap_err().contains("--copy"));
+    run(plain, &["install", "--copy"]).unwrap();
+    assert_eq!(read(&claude), real);
+    // Changes by the user, and strangers, are not touched. Neither is anything else then.
+    fs::write(claude.join("SKILL.md"), format!("{real}mine")).unwrap();
+    assert!(run(plain, &["install", "--copy"]).unwrap_err().contains("your changes"));
+    fs::write(claude.join("SKILL.md"), "stranger").unwrap();
+    assert!(run(plain, &["install", "--copy"]).unwrap_err().contains("different skill"));
+    run(plain, &["remove"]).unwrap();
+    assert!(read(&claude) == "stranger" && !shared.exists());
+
     let other = home.path().join("other");
-    assert!(run(&["skill", "install", "--to", other.to_str().unwrap()]).0 && other.join("pst/SKILL.md").exists());
+    run(plain, &["install", "--copy", "--to", other.to_str().unwrap()]).unwrap();
+    assert_eq!(read(&other.join("pst")), real);
+    run(plain, &["remove", "--from", other.to_str().unwrap()]).unwrap();
+    assert!(!other.join("pst").exists());
+    assert_eq!(run(plain, &[]).unwrap().trim(), real.trim());
 }

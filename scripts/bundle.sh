@@ -11,6 +11,7 @@ rm -rf "$out/Pst.app"
 mkdir -p "$app/MacOS" "$app/Resources"
 cp "${CARGO_TARGET_DIR:-target}/release/pst" "$app/MacOS/Pst"
 cp packaging/Pst.icns "$app/Resources/"
+cp -R skills "$app/Resources/"
 sed "s/@VERSION@/$version/g" packaging/Info.plist > "$app/Info.plist"
 # "-" signs without a certificate. Set SIGN_IDENTITY to use a real one.
 codesign --force --sign "${SIGN_IDENTITY:--}" "$out/Pst.app"

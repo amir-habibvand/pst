@@ -194,11 +194,22 @@ enum Cmd {
 
 #[derive(Subcommand)]
 enum SkillCmd {
-    /// Install or update the skill for the AI agents on this Mac, such as Claude Code, Codex and Cursor
+    /// Install the skill for the AI agents on this Mac, such as Claude Code, Codex and Cursor
+    ///
+    /// It is a link to the skill in the app, so it is updated together with the app.
     Install {
         /// Install into this skills folder instead
         #[arg(long, value_name = "FOLDER")]
         to: Option<std::path::PathBuf>,
+        /// Write a copy that you can change, and that is not updated
+        #[arg(long)]
+        copy: bool,
+    },
+    /// Remove the skill again
+    Remove {
+        /// Remove it from this skills folder instead
+        #[arg(long, value_name = "FOLDER")]
+        from: Option<std::path::PathBuf>,
     },
 }
 
@@ -386,7 +397,8 @@ fn run(cmd: Cmd) -> Result<()> {
     if let Cmd::Skill { action } = cmd {
         match action {
             None => print(skill::TEXT)?,
-            Some(SkillCmd::Install { to }) => skill::install(to)?.iter().for_each(|f| println!("Installed {}", f.display())),
+            Some(SkillCmd::Install { to, copy }) => skill::install(to, copy)?.iter().for_each(|p| println!("Installed {}", p.display())),
+            Some(SkillCmd::Remove { from }) => skill::remove(from)?.iter().for_each(|p| println!("Removed {}", p.display())),
         }
         return Ok(());
     }
