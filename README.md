@@ -16,6 +16,8 @@ brew install amir-habibvand/tap/pst
 pst start
 ```
 
+Homebrew installs a ready-made build on macOS 15 and later. On macOS 14, it builds Pst from source, which takes a few minutes.
+
 Or build it yourself with Rust and Apple's command line tools: `scripts/bundle.sh`, then move `dist/Pst.app` to Applications.
 
 Choosing an item copies it, and you paste it with <kbd>⌘V</kbd>. Pst can also press <kbd>⌘V</kbd> for you: turn that on in **Settings → General** and allow Pst under **System Settings → Privacy & Security → Accessibility**. Pst has no Apple certificate, so macOS can forget that permission after an upgrade. If pasting stops, remove Pst from that list and add it again.
@@ -90,7 +92,7 @@ pst hook add "sed 's/[?&]utm_[^&]*//g'" --matches '^https?://' --replace
 
 - The history stays on your Mac, readable only by your user account. There is no telemetry.
 - Copies that password managers mark as confidential are never read, and you can ignore more apps.
-- API keys, private keys and card numbers are detected, hidden in the list and deleted after 10 minutes. Detection relies on patterns and will miss some secrets.
+- API keys, private keys and card numbers are detected, hidden in the list and deleted after 10 minutes, unless you pin them or put them in a collection. Detection relies on patterns and will miss some secrets.
 - `pst encrypt on` encrypts texts, images and snippets with a key in your login keychain. App names, times, collection names and snippet names stay readable.
 - `pst sync setup <folder>` syncs through any shared folder, such as iCloud Drive. Files are encrypted with your passphrase first. Secrets, copied files, pins and collections are not synced.
 - AI actions are off by default and run on your Mac through [Ollama](https://ollama.com). Pst refuses other computers and Ollama's cloud models, and skips items detected as secrets.
