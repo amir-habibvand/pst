@@ -16,11 +16,32 @@ brew install amir-habibvand/tap/pst
 pst start
 ```
 
-Homebrew installs a ready-made build on Macs with Apple silicon and macOS 15 or later. On other Macs, it builds Pst from source. That takes a few minutes, and much longer on Intel Macs.
-
-To compile it yourself, use `brew install --build-from-source amir-habibvand/tap/pst`. Without Homebrew, you need Rust and Apple's command line tools: run `scripts/bundle.sh`, then move `dist/Pst.app` to Applications.
+Homebrew installs a ready-made build on Macs with Apple silicon and macOS 15 or later. On other Macs, it builds Pst from source. That takes a few minutes, and much longer on Intel Macs. You can also [build it yourself](#build-it-yourself).
 
 Choosing an item copies it, and you paste it with <kbd>⌘V</kbd>. Pst can also press <kbd>⌘V</kbd> for you: turn that on in **Settings → General** and allow Pst under **System Settings → Privacy & Security → Accessibility**. Pst has no Apple certificate, so macOS can forget that permission after an upgrade. If pasting stops, remove Pst from that list and add it again.
+
+### Build it yourself
+
+With Homebrew, which also installs what is needed to compile it:
+
+```sh
+brew install --build-from-source amir-habibvand/tap/pst
+```
+
+Without Homebrew, you need [Rust](https://rustup.rs) and Apple's command line tools (`xcode-select --install`):
+
+```sh
+git clone https://github.com/amir-habibvand/pst.git
+cd pst
+scripts/bundle.sh
+```
+
+Then move `dist/Pst.app` to Applications. For the `pst` command, link to the program inside the app from a folder in your `PATH`:
+
+```sh
+sudo mkdir -p /usr/local/bin
+sudo ln -s /Applications/Pst.app/Contents/MacOS/Pst /usr/local/bin/pst
+```
 
 ## Keys
 
