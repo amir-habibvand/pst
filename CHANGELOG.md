@@ -4,6 +4,8 @@ Write what changed below "Unreleased". The release workflow turns it into the no
 
 ## Unreleased
 
+## 0.1.5 (2026-12-31)
+
 - Homebrew installs a ready-made build on Macs with Apple silicon and macOS 15 or later, so you no longer wait for it to compile.
 - A script or hook that leaves a program running in the background no longer holds up Pst.
 - Secrets in a collection are kept, like pinned ones. They were deleted after 10 minutes, although Pst said that collections are never removed.
